@@ -1,0 +1,4 @@
+<resources>
+    <!-- LayoutParams.MATCH_PARENT on compact windows. -->
+    <dimen name="home_column_width">-1px</dimen>
+</resources>

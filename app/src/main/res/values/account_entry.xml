@@ -1,0 +1,15 @@
+<resources>
+    <color name="account_muted">#626662</color>
+    <color name="account_border">#747775</color>
+    <color name="account_on_primary">#102716</color>
+    <style name="PluginAccountTitle" parent="@android:style/TextAppearance.Material.Headline">
+        <item name="android:fontFamily">@font/plugin_poppins_semibold</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textSize">30sp</item>
+    </style>
+    <style name="PluginAccountBody" parent="@android:style/TextAppearance.Material.Body1">
+        <item name="android:fontFamily">@font/plugin_poppins</item>
+        <item name="android:textColor">@color/ink</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+</resources>

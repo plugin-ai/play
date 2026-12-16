@@ -1,0 +1,25 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:background="@android:color/white" android:orientation="vertical"
+    android:paddingHorizontal="16dp" android:paddingTop="6dp" android:paddingBottom="12dp">
+    <TextView android:id="@+id/task_prompt_status_text"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:paddingBottom="4dp" android:textColor="@color/ink" android:textSize="14sp"
+        android:accessibilityLiveRegion="polite" android:visibility="gone" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:orientation="horizontal" android:gravity="center_vertical" android:padding="4dp"
+        android:background="@drawable/home_frame">
+        <EditText android:id="@+id/task_prompt_input" android:layout_width="0dp" android:layout_height="wrap_content"
+            android:layout_weight="1" android:minHeight="48dp" android:maxLines="4"
+            android:paddingHorizontal="12dp" android:paddingVertical="8dp"
+            android:background="@android:color/transparent" android:hint="@string/home_new_prompt"
+            android:fontFamily="@font/plugin_poppins" android:textSize="16sp" android:textColor="@color/ink"
+            android:textColorHint="@color/home_quiet" android:inputType="textCapSentences|textMultiLine" />
+        <ImageButton android:id="@+id/task_dictate" android:layout_width="48dp" android:layout_height="48dp"
+            android:background="?attr/selectableItemBackgroundBorderless" android:src="@drawable/home_mic"
+            android:contentDescription="@string/dictate_task" />
+        <ImageButton android:id="@+id/task_prompt_submit_button" android:layout_width="48dp" android:layout_height="48dp"
+            android:background="@drawable/home_send_background" android:src="@drawable/home_send"
+            android:contentDescription="@string/home_send" />
+    </LinearLayout>
+</LinearLayout>

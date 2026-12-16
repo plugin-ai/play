@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" android:id="@+id/device_setup" android:layout_width="match_parent"
+    android:layout_height="wrap_content" android:orientation="vertical" android:visibility="gone"
+    android:background="@color/home_green_soft" android:paddingHorizontal="16dp" android:paddingTop="8dp">
+    <TextView android:id="@+id/setup_description" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:textColor="@color/ink" android:textSize="14sp"
+        android:fontFamily="@font/plugin_poppins" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content">
+        <Button android:id="@+id/setup_action" style="?android:attr/borderlessButtonStyle"
+            android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="48dp"
+            android:textAllCaps="false" android:textColor="@color/ink" android:fontFamily="@font/plugin_poppins_semibold" />
+        <Button android:id="@+id/setup_type_only" style="?android:attr/borderlessButtonStyle"
+            android:layout_width="wrap_content" android:layout_height="wrap_content" android:minHeight="48dp"
+            android:text="@string/setup_type_only" android:textAllCaps="false" android:textColor="@color/ink" />
+    </LinearLayout>
+</LinearLayout>

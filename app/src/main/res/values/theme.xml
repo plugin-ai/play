@@ -1,0 +1,11 @@
+<resources>
+    <color name="ink">#333333</color>
+    <color name="accent">#00b33e</color>
+    <style name="PluginTheme" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:windowLightStatusBar">true</item>
+        <item name="android:statusBarColor">#ffffff</item>
+        <item name="android:windowBackground">#ffffff</item>
+        <item name="android:colorForeground">@color/ink</item>
+    </style>
+</resources>

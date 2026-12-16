@@ -1,0 +1,36 @@
+<resources>
+    <color name="home_green_soft">#eaf3e5</color>
+    <color name="home_quiet">#666666</color>
+    <color name="home_border">#dedede</color>
+    <color name="home_surface">#f6f6f6</color>
+    <string name="home_agents">Your agents</string>
+    <string name="home_tools">Device tools</string>
+    <string name="home_empty">No conversations yet</string>
+    <string name="home_loading">Loading…</string>
+    <string name="home_sign_in">Sign in to see your conversations</string>
+    <string name="home_new_prompt">Start a conversation</string>
+    <string name="home_reply">Message this agent</string>
+    <string name="home_send">Send</string>
+    <string name="home_older">More conversations</string>
+    <string name="home_retry">Retry</string>
+    <string name="home_back">Back</string>
+    <string name="home_thread_empty">No messages yet</string>
+    <string name="home_thread_default">Conversation</string>
+    <string name="home_brand" translatable="false">plug<font color="#00b33e">in</font></string>
+    <string name="home_user">You</string>
+    <string name="home_assistant">Plugin</string>
+    <string name="home_needs_access">Access needed</string>
+    <string name="home_needs_reply">Reply needed</string>
+    <string name="home_earlier">Earlier messages</string>
+    <string name="home_sign_in_again">Sign in again to reopen this conversation.</string>
+    <string name="home_draft_waiting">This phone is working on a task. You can write your next message here.</string>
+    <string name="setup_screen_description">Enable Plugin in Android Accessibility so it can read screens and act in other apps for you.</string>
+    <string name="setup_screen_action">Open Accessibility</string>
+    <string name="setup_voice_description">Allow microphone access to dictate tasks on this phone.</string>
+    <string name="setup_voice_action">Set up microphone</string>
+    <string name="setup_type_only">Use typing</string>
+    <string name="device_setup_title">Set up this phone</string>
+    <string name="device_setup_later">Continue for now</string>
+    <string name="device_setup_ready">Your phone is set up.</string>
+    <string name="personal_model_entry">Use my own model</string>
+</resources>
