@@ -7,7 +7,7 @@ Give an agent work from your phone. Speak or type a request, follow it in a conv
 | Run Plugin on Android with the managed backend | [Build and try Android](#build-and-try-android) |
 | Connect the Android client to your own compatible backend | [Configure the two service URLs](docs/backend-profile.md) |
 | Run with your own model key, independently of Plugin hosting | [Use my own model](#use-my-own-model) |
-| Build the iOS client | [iOS scope and first milestone](ios/README.md). The repository currently ships Android source. |
+| Check iOS availability | [iOS status](ios/README.md). The repository currently ships Android source. |
 
 ## Build and try Android
 
@@ -45,6 +45,6 @@ See the [backend profile](docs/backend-profile.md), [device API](docs/local-api.
 
 ## Contribute
 
-The [contributor guide](CONTRIBUTING.md) maps the voice and typed entry points, device dispatcher, tests and release build. The [mobile offering design](docs/mobile-offering.md) explains the shared job contract and planned platform and provider choices.
+The [contributor guide](CONTRIBUTING.md) maps the voice and typed entry points, device dispatcher, tests and release build.
 
 The [license map](LICENSING.md) covers the Android fork and its dependencies. The Android fork is distributed under AGPL-3.0-or-later. See the [license](LICENSE) and [source credits](NOTICE.md).

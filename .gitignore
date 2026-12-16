@@ -17,3 +17,9 @@ output
 .idea
 /test/
 makeportal
+
+# Private workspace material copied into this checkout by mistake
+/.agents/skills/
+/.codex/skills/
+/docs/design/
+/docs/mobile-offering.md

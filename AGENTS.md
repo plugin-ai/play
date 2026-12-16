@@ -10,4 +10,8 @@ and operation dispatch separately before deciding which one needs that service.
 Carry saved task settings from their existing owner through each launch entry.
 A voice input change should end at the same task submission the typed input uses.
 
-Use Plugin in first-party names, source paths, assets, CI and translations. Follow the [public offering and naming contract](docs/mobile-offering.md) before changing an installed Android identity, persisted key or third-party endpoint. Preserve the [upstream notices](NOTICE.md).
+Use Plugin in first-party names, source paths, assets, CI and translations. Preserve installed Android identities, persisted keys and third-party endpoints across upgrades. Preserve the [upstream notices](NOTICE.md).
+
+## Publishing to Play
+
+Keep internal architecture, product plans, incident reports and coding-agent skills in the private workspace. Play contains the client source, its tests, public builder and API guides, and required third-party notices. When importing changes, start from Play’s public history and review the staged file list and documentation contents before pushing. Keep private Git history and workspace snapshots out of the import.
