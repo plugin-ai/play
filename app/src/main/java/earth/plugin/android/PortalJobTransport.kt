@@ -1,6 +1,7 @@
 package earth.plugin.android
 
 import android.content.Context
+import earth.plugin.portal.taskprompt.PortalTaskTracking
 import android.util.Base64
 import android.util.Log
 import earth.plugin.portal.api.ApiResponse
@@ -12,6 +13,26 @@ import org.json.JSONObject
 import java.security.SecureRandom
 import java.util.concurrent.Executors
 import java.util.concurrent.TimeUnit
+
+internal fun portalPolling(record: JSONObject) = record.has("job") && !record.optBoolean("closed")
+
+internal fun reconnectPortalInbox(records: JSONObject, jobId: String): Boolean {
+    val record = records.keys().asSequence().map(records::getJSONObject)
+        .firstOrNull { it.optString("job") == jobId && it.has("key") } ?: return false
+    record.remove("closed")
+    record.put("generation", record.optLong("generation") + 1)
+    return true
+}
+
+internal fun settlePortalPoll(records: JSONObject, origin: String, snapshot: JSONObject, status: Int, code: String) {
+    val current = records.optJSONObject(origin) ?: return
+    if (current.optString("key") != snapshot.optString("key") ||
+        current.optLong("generation") != snapshot.optLong("generation")) return
+    when {
+        status == 410 && code == "PORTAL_JOB_CLOSED" -> current.put("closed", true)
+        status == 404 && code == "PORTAL_ASSIGNMENT_NOT_FOUND" -> records.remove(origin)
+    }
+}
 
 /** The durable job is the inbox. Only jobs admitted from this Android profile have a key. */
 object PortalJobTransport {
@@ -49,6 +70,24 @@ object PortalJobTransport {
         kick(context)
     }
 
+    /** Reconcile a parked inbox only after reading this job through its account-bound receipt. */
+    fun observeStatus(context: Context, jobId: String, status: String) = synchronized(lock) {
+        val storage = store(context)
+        val records = storage.read()
+        val origin = records.keys().asSequence().firstOrNull {
+            val record = records.getJSONObject(it)
+            record.optString("job") == jobId && record.optBoolean("closed")
+        } ?: return@synchronized
+        when (status) {
+            PortalTaskTracking.STATUS_FAILED -> return@synchronized
+            PortalTaskTracking.STATUS_COMPLETED,
+            PortalTaskTracking.STATUS_CANCELLED -> records.remove(origin)
+            else -> reconnectPortalInbox(records, jobId)
+        }
+        storage.write(records)
+        if (records.has(origin)) kick(context)
+    }
+
     fun clear(context: Context) = synchronized(lock) { store(context).clear() }
 
     fun kick(context: Context) {
@@ -67,13 +106,13 @@ object PortalJobTransport {
             val token = PluginJobClient.accountToken(context)
             for (origin in records.keys()) {
                 val record = records.getJSONObject(origin)
-                if (!record.has("job") || token.isEmpty()) continue
+                if (!portalPolling(record) || token.isEmpty()) continue
                 try {
                     exchange(context, origin, record, token)
                 } catch (failure: PluginApi.Failure) {
                     if (failure.status == 410 && failure.code == "PORTAL_JOB_CLOSED" ||
                         failure.status == 404 && failure.code == "PORTAL_ASSIGNMENT_NOT_FOUND") {
-                        change(context) { if (it.optJSONObject(origin)?.optString("key") == record.getString("key")) it.remove(origin) }
+                        change(context) { settlePortalPoll(it, origin, record, failure.status, failure.code) }
                     } else {
                         nextDelay = retryDelay(delaySeconds, failure)
                     }
@@ -87,7 +126,7 @@ object PortalJobTransport {
             synchronized(lock) {
                 val active = try {
                     val records = store(context).read()
-                    records.keys().asSequence().any { records.getJSONObject(it).has("job") }
+                    records.keys().asSequence().any { portalPolling(records.getJSONObject(it)) }
                 } catch (_: Exception) { true }
                 if (active) executor.schedule({ poll(context, nextDelay) }, nextDelay, TimeUnit.SECONDS)
                 else scheduled = false

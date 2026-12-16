@@ -6,6 +6,7 @@ import earth.plugin.portal.taskprompt.PortalTaskDetails
 import earth.plugin.portal.taskprompt.PortalTaskDetailsResult
 import earth.plugin.portal.taskprompt.PortalTaskDraft
 import earth.plugin.portal.taskprompt.PortalTaskLaunchCoordinator
+import earth.plugin.portal.taskprompt.PortalTaskStateMonitor
 import earth.plugin.portal.taskprompt.PortalTaskTracking
 import earth.plugin.portal.taskprompt.PortalWaitReason
 import java.io.IOException
@@ -39,10 +40,12 @@ internal class PortalVoiceTask(context: Context) {
                 throw VoiceAdmissionNotice(busyNotice(config.activePortalTask?.taskId, active?.value))
             }
         }
-        awaitAnswerState(readStatus = {
-            jobs.signedInToken()
-            config.activePortalTask?.takeIf { it.taskId == record.taskId }?.lastStatus
-        }, waitForNextObservation = { Thread.sleep(500) })
+        PortalTaskStateMonitor.observeResult(app, record.taskId).use {
+            awaitAnswerState(readStatus = {
+                jobs.signedInToken()
+                config.activePortalTask?.takeIf { it.taskId == record.taskId }?.lastStatus
+            }, waitForNextObservation = { Thread.sleep(500) })
+        }
         jobs.signedInToken()
         val response = readDetails(record.taskId)
         jobs.signedInToken()

@@ -33,6 +33,9 @@ internal class PhoneHome(
 ) {
     var agentId: String? = null
         private set
+    private var threadLoaded = false
+    private var interaction: earth.plugin.android.ConversationInteraction? = null
+    private var sending: earth.plugin.android.ConversationInteraction? = null
     private var threadTitle: String? = null
     private var scope: String? = null
     private var toolsOpen = false
@@ -159,6 +162,34 @@ internal class PhoneHome(
         epoch++
     }
 
+    /** A pending decision belongs to its original job, including after the activity is reopened. */
+    fun interceptReply(text: String): Boolean {
+        val id = agentId ?: return false
+        if (!threadLoaded) {
+            input.error = activity.getString(R.string.home_loading)
+            return true
+        }
+        val target = interaction ?: return false
+        if (!target.acceptsText) {
+            input.error = activity.getString(R.string.home_requires_choice)
+            return true
+        }
+        if (sending == target) return true
+        val account = scope
+        sending = target
+        jobs.reply(target, text) { result -> activity.runOnUiThread {
+            if (sending == target) sending = null
+            if (activity.isDestroyed || PluginJobClient.accountScope(activity) != account) return@runOnUiThread
+            if (result.isSuccess && drafts[id]?.trim() == text) drafts.remove(id)
+            if (id != agentId) return@runOnUiThread
+            result.onSuccess {
+                if (input.text.toString().trim() == text) input.setText("")
+                if (resumed) loadThread(null)
+            }.onFailure { error -> input.error = error.localizedMessage }
+        } }
+        return true
+    }
+
     fun accepted(target: String?, acceptedAgent: String) {
         drafts.remove(target.orEmpty())
         if (agentId != target) return
@@ -282,12 +313,17 @@ internal class PhoneHome(
     private fun loadThread(before: String?) {
         val id = agentId ?: return
         val generation = ++epoch
+        if (before == null) threadLoaded = false
         if (messages.isEmpty()) notice(views.homeMessages, activity.getString(R.string.home_loading))
         val done: (Result<earth.plugin.android.Conversation>) -> Unit = { result ->
             activity.runOnUiThread {
                 if (!current(generation)) return@runOnUiThread
                 result.onSuccess { conversation ->
                     if (conversation.agentId != id) return@onSuccess
+                    if (before == null) {
+                        interaction = conversation.interaction
+                        threadLoaded = true
+                    }
                     val old = messages.values.toList()
                     val oldHeight = views.homeMessages.height
                     val oldScroll = views.homeConversation.scrollY

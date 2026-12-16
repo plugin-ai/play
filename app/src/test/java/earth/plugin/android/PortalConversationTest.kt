@@ -8,6 +8,24 @@ import org.junit.Test
 import java.io.IOException
 
 class PortalConversationTest {
+    @Test fun openQuestionRoutesTextToItsOwnGenerationAndNeverTreatsTextAsApproval() {
+        val doc = JSONObject("""{"agentId":"a","jobId":"j","messages":[],"previousMessagesCursor":"p",
+            "interaction":{"kind":"required_input","interactionId":"q","generation":3,"allowFreeText":true}}""")
+        val thread = PortalConversationProjection.thread("a", doc)
+        assertEquals("p", thread.previousCursor)
+        val target = requireNotNull(thread.interaction)
+        assertTrue(target.acceptsText)
+        val body = target.inputBody("ready")
+        assertEquals(3, body.getInt("generation"))
+        assertEquals("PROVIDE_INPUT", body.getJSONObject("response").getString("type"))
+        assertEquals("ready", body.getJSONObject("response").getString("value"))
+        assertEquals(body.getString("clientRequestId"), target.inputBody("ready").getString("clientRequestId"))
+        doc.getJSONObject("interaction").put("kind", "approval")
+        assertFalse(requireNotNull(PortalConversationProjection.thread("a", doc).interaction).acceptsText)
+        doc.remove("interaction")
+        assertNull(PortalConversationProjection.thread("a", doc).interaction)
+    }
+
     @Test fun catalogPreservesServerOrderNullableStateAndOpaqueCursor() {
         val page = PortalConversationProjection.catalog(JSONObject("""{"agents":[
             {"agentId":"b","title":"Invoice","jobStatus":"WAITING_FOR_USER"},

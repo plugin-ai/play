@@ -13,6 +13,26 @@ import com.mobilerun.portal.service.MobilerunAccessibilityService
 import earth.plugin.portal.state.AppVisibilityTracker
 import com.mobilerun.portal.ui.MainActivity
 
+/** Each live delivery consumer holds an independent, idempotently releasable interest. */
+internal class JobResultObservers {
+    private val interests = mutableMapOf<String, MutableSet<Any>>()
+
+    @Synchronized fun observe(jobId: String): java.io.Closeable {
+        val token = Any()
+        interests.getOrPut(jobId) { mutableSetOf() }.add(token)
+        return java.io.Closeable {
+            synchronized(this) {
+                interests[jobId]?.let { tokens ->
+                    tokens.remove(token)
+                    if (tokens.isEmpty()) interests.remove(jobId)
+                }
+            }
+        }
+    }
+
+    @Synchronized fun hasObserver(jobId: String): Boolean = interests.containsKey(jobId)
+}
+
 object PortalTaskStateMonitor {
     private const val TAG = "PortalTaskMonitor"
 
@@ -82,8 +102,21 @@ object PortalTaskStateMonitor {
         }
     }
 
+    private val resultObservers = JobResultObservers()
+
+    internal fun observeResult(context: Context, jobId: String): java.io.Closeable {
+        val interest = resultObservers.observe(jobId)
+        mainHandler.post {
+            initialize(context)
+            if (resultObservers.hasObserver(jobId) && ConfigManager.getInstance(appContext).activePortalTask?.taskId == jobId) {
+                reconcileActiveTask(immediate = true)
+            }
+        }
+        return interest
+    }
+
     private fun pollDelay(record: PortalActiveTaskRecord, immediate: Boolean = false): Long? =
-        PortalTaskTracking.nextStatusPollMs(record, System.currentTimeMillis(), AppVisibilityTracker.isInForeground(), immediate)
+        PortalTaskTracking.nextStatusPollMs(record, System.currentTimeMillis(), AppVisibilityTracker.isInForeground() || resultObservers.hasObserver(record.taskId), immediate)
 
     private fun schedulePoll(delayMs: Long) {
         if (statusRequestInFlight) return

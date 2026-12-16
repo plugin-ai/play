@@ -6,7 +6,17 @@ import java.io.IOException
 data class AgentSummary(val agentId: String, val title: String, val jobStatus: String?, val lastVisibleAt: String? = null)
 data class AgentPage(val agents: List<AgentSummary>, val nextCursor: String?)
 data class ConversationMessage(val id: String, val role: String, val text: String)
-data class Conversation(val agentId: String, val messages: List<ConversationMessage>, val previousCursor: String?)
+data class Conversation(val agentId: String, val messages: List<ConversationMessage>, val previousCursor: String?, val interaction: ConversationInteraction? = null)
+
+data class ConversationInteraction(val id: String, val generation: Long, val acceptsText: Boolean) {
+    internal fun inputBody(text: String): JSONObject {
+        require(acceptsText && text.isNotBlank())
+        val intent = org.json.JSONArray().put(id).put(generation).put(text).toString()
+        val requestId = java.util.UUID.nameUUIDFromBytes(intent.toByteArray(Charsets.UTF_8))
+        return JSONObject().put("clientRequestId", requestId.toString()).put("generation", generation)
+            .put("response", JSONObject().put("type", "PROVIDE_INPUT").put("value", text))
+    }
+}
 
 internal object PortalConversationProjection {
     private fun JSONObject.optionalText(key: String): String? =
@@ -19,6 +29,15 @@ internal object PortalConversationProjection {
             AgentSummary(item.getString("agentId"), item.getString("title"), item.optionalText("jobStatus"), item.optionalText("lastVisibleAt"))
         }
         return AgentPage(agents, page.optionalText("nextCursor"))
+    }
+
+    fun thread(agentId: String, page: JSONObject): Conversation {
+        val interaction = page.optJSONObject("interaction")?.let { row ->
+            val textKind = row.getString("kind").uppercase() in setOf("REQUIRED_INPUT", "PREFERENCE")
+            ConversationInteraction(row.getString("interactionId"), row.getLong("generation"),
+                textKind && row.optBoolean("allowFreeText"))
+        }
+        return messages(agentId, page).copy(previousCursor = page.optionalText("previousMessagesCursor"), interaction = interaction)
     }
 
     fun messages(agentId: String, page: JSONObject): Conversation {

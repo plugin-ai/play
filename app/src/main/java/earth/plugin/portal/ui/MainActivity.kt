@@ -165,7 +165,9 @@ class MainActivity : AppCompatActivity(), ConfigManager.ConfigChangeListener {
             layoutInflater = layoutInflater,
             composer = binding.homeComposer,
             onVoiceSettings = { startActivity(Intent(this, earth.plugin.android.VoiceSettingsActivity::class.java)) },
-            onSubmit = { draft -> submitTaskPrompt(draft.copy(agentId = phoneHome.agentId)) },
+            onSubmit = { draft ->
+                if (!phoneHome.interceptReply(draft.prompt)) submitTaskPrompt(draft.copy(agentId = phoneHome.agentId))
+            },
             onReturnToPortalChanged = { enabled ->
                 ConfigManager.getInstance(this).taskPromptReturnToPortal = enabled
             },

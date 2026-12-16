@@ -86,18 +86,22 @@ class PluginJobClient(
         }
     }
 
-    fun listAgents(cursor: String?, done: (Result<AgentPage>) -> Unit) = readAccount(done) { token ->
+    fun listAgents(cursor: String?, done: (Result<AgentPage>) -> Unit) = withAccount(done) { token ->
         PortalConversationProjection.catalog(api.agents(token, cursor))
     }
 
     fun conversation(agentId: String, done: (Result<Conversation>) -> Unit) = conversation(agentId, null, done)
 
-    fun conversation(agentId: String, before: String?, done: (Result<Conversation>) -> Unit) = readAccount(done) { token ->
-        PortalConversationProjection.messages(agentId, api.messages(token, agentId, before))
+    fun conversation(agentId: String, before: String?, done: (Result<Conversation>) -> Unit) = withAccount(done) { token ->
+        if (before == null) PortalConversationProjection.thread(agentId, api.thread(token, agentId))
+        else PortalConversationProjection.messages(agentId, api.messages(token, agentId, before))
     }
 
-    private fun <T> readAccount(done: (Result<T>) -> Unit, fetch: (String) -> T) {
-        // Bind the read when requested, including time spent waiting in the shared I/O queue.
+    fun reply(interaction: ConversationInteraction, text: String, done: (Result<Unit>) -> Unit) =
+        withAccount(done) { token -> api.respond(token, interaction.id, interaction.inputBody(text)) }
+
+    private fun <T> withAccount(done: (Result<T>) -> Unit, fetch: (String) -> T) {
+        // Bind the request when requested, including time spent waiting in the shared I/O queue.
         val token = try { signedInToken() } catch (error: Exception) {
             done(Result.failure(error))
             return
@@ -130,6 +134,7 @@ class PluginJobClient(
                 if (signedInToken() != token) throw IOException("The signed-in account changed.")
                 if (receipt.optString("status") != details.status)
                     catalog.write(items.put(jobId, receipt.put("status", details.status)))
+                PortalJobTransport.observeStatus(app, jobId, details.status)
                 PortalTaskDetailsResult.Success(details)
             } catch (e: Exception) { PortalTaskDetailsResult.Error(message(e)) }
             done(result)

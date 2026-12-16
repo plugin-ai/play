@@ -119,6 +119,15 @@ final class PluginApi implements GoogleSignInFlow.Identity {
         if (before != null) url.addQueryParameter("before", before);
         return request(url.build().toString(), "GET", token, null);
     }
+    void respond(String token, String interactionId, JSONObject body) throws Exception {
+        String url = HttpUrl.get(RUNTIME).newBuilder().addPathSegment("interactions")
+                .addPathSegment(interactionId).addPathSegment("respond").build().toString();
+        JSONObject receipt = request(url, "POST", token, body);
+        if (!interactionId.equals(receipt.getString("interactionId"))) {
+            throw new java.io.IOException("The server returned a different question.");
+        }
+    }
+
     JSONObject thread(String token,String agentId) throws Exception {
         return request(RUNTIME+"/agents/"+Uri.encode(agentId)+"/thread","GET",token,null);
     }

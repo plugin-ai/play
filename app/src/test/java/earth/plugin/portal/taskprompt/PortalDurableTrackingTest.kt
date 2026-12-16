@@ -29,6 +29,22 @@ class PortalDurableTrackingTest {
         assertNull(PortalTaskTracking.nextStatusPollMs(completed, 120_000, foreground = true, immediate = true))
     }
 
+    @Test fun aWaitingConsumerAcceleratesOnlyItsJobUntilTheLastConsumerLeaves() {
+        val live = historical.copy(lastStatus = PortalTaskTracking.STATUS_RUNNING)
+        val observers = JobResultObservers()
+        val first = observers.observe(live.taskId)
+        val second = observers.observe(live.taskId)
+        fun delay(record: PortalActiveTaskRecord) = PortalTaskTracking.nextStatusPollMs(
+            record, 1_000, foreground = observers.hasObserver(record.taskId))
+        assertEquals(2_000L, delay(live))
+        assertEquals(60_000L, delay(live.copy(taskId = "other")))
+        first.close()
+        first.close()
+        assertEquals(2_000L, delay(live))
+        second.close()
+        assertEquals(60_000L, delay(live))
+    }
+
     @Test fun slowPollingPreservesJobStatusWhileExecutionContinuesAndRetries() {
         val live = PortalTaskTracking.withUpdatedStatus(historical, PortalTaskTracking.STATUS_RUNNING)
         assertEquals(2_000L, PortalTaskTracking.nextStatusPollMs(live, 1_000, foreground = true))
