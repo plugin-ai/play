@@ -11,14 +11,57 @@ Give an agent work from your phone. Speak or type a request, follow it in a conv
 
 ## Build and try Android
 
-Use JDK 17, Android SDK Platform 35, Python 3 and an Android 8 or newer device. For voice, use an arm64 device. The first build downloads and verifies the English speech model and runtime. With USB debugging enabled and the phone listed by `adb devices`, clone and build the app
+The commands below build the debug APK directly from source. You need:
+
+- JDK 17 (check with `java -version`)
+- Android SDK Platform 35 and Build Tools, with `ANDROID_HOME` or
+  `ANDROID_SDK_ROOT` configured
+- Android SDK Platform-Tools (`adb`)
+- Python 3.9 or newer (the build downloads and verifies the pinned English
+  speech model and runtime)
+- An Android 8 / API 26 or newer device. Use an arm64 device for voice.
+
+On macOS or Linux, install the SDK components with the Android SDK command-line
+tools, then confirm the toolchain before building:
+
+```sh
+java -version
+adb version
+sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+adb devices
+```
+
+Enable **Developer options → USB debugging** on the phone and accept the RSA
+prompt. The device must appear with status `device`, not `unauthorized` or
+`offline`. From a clean checkout, clone and build the app:
 
 ```sh
 git clone https://github.com/plugin-ai/play.git
 cd play
 ./gradlew :app:assembleDebug :app:testDebugUnitTest
-adb install -r app/build/outputs/apk/debug/*.apk
+adb install -r app/build/outputs/apk/debug/earth.plugin.android-*.apk
 ```
+
+The APK is written to `app/build/outputs/apk/debug/`. If the generated filename
+differs by version, install the only APK in that directory:
+
+```sh
+find app/build/outputs/apk/debug -maxdepth 1 -name '*.apk' -print
+adb install -r "$(find app/build/outputs/apk/debug -maxdepth 1 -name '*.apk' -print -quit)"
+```
+
+To build without signing in to Plugin, use the personal QA variant instead:
+
+```sh
+./gradlew -I app/qa/personal-model.init.gradle \
+  -PportalTestBuildType=localQa :app:assembleLocalQa
+adb install -r -t app/build/outputs/apk/localQa/*.apk
+```
+
+For a release APK, configure the `PLUGIN_KEYSTORE_PATH`,
+`PLUGIN_KEYSTORE_PASSWORD`, `PLUGIN_KEYSTORE_KEY_ALIAS`, and
+`PLUGIN_KEYSTORE_KEY_PASSWORD` environment variables, then run
+`./gradlew :app:assembleRelease`. Do not use a debug APK for distribution.
 
 For personal mode, go straight to **Use my own model** below. For managed mode, open **Plugin**, sign in and follow setup. Enable Plugin in Android Accessibility for device actions. Enable the microphone to dictate, or choose **Use typing**. From **Your agents**, try **“Open Settings and tell me which Android version this phone runs.”** Review the draft and send it. Open the conversation again to read the answer. If Android protects a screen behind the lock, unlock the phone when prompted.
 
