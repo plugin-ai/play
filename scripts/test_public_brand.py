@@ -9,6 +9,16 @@ OLD_NAME = re.compile(r"mobilerun|droidrun", re.IGNORECASE)
 
 
 class PublicBrandTest(unittest.TestCase):
+    def test_upstream_brand_assets_are_not_packaged(self):
+        """The APK must not ship the adopted upstream logo artwork."""
+        forbidden = {"logo.png", "portal.png", "Frame 27.png"}
+        tracked = {
+            path.name
+            for path in ROOT.rglob("*")
+            if path.is_file() and ".git" not in path.parts
+        }
+        self.assertTrue(forbidden.isdisjoint(tracked))
+
     def test_public_entry_points(self):
         for path in ["README.md", "ios/README.md", ".github/workflows/pr-test-build.yml",
                      ".github/workflows/build-and-release.yml", ".github/workflows/deploy-r2.yml"]:
