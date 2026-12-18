@@ -2,6 +2,8 @@
 
 Give an agent work from your phone. Speak or type a request, follow it in a conversation, and reopen that conversation to read its saved answer. The phone operates apps through its native device controls. In managed mode, the Plugin backend plans the work and keeps your conversations. In personal mode, the phone calls your model provider and saves your latest task locally.
 
+Join the [Plugin Discord community](https://discord.gg/AVxV2QqMx) to share builds, ask questions, and contribute improvements.
+
 | What you want to do | Start here |
 | --- | --- |
 | Run Plugin on Android with the managed backend | [Build and try Android](#build-and-try-android) |
