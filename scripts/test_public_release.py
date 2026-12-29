@@ -23,3 +23,9 @@ class DownloadTest(unittest.TestCase):
             with self.assertRaises(ValueError):
                 prepare(folder)
             self.assertFalse((folder / "Plugin.apk").exists())
+
+    def test_public_install_links(self):
+        readme = (Path(__file__).resolve().parents[1] / "README.md").read_text()
+        base = "https://github.com/plugin-ai/play/releases/latest/download/"
+        self.assertIn(f"({base}Plugin.apk)", readme.split("![")[0])
+        self.assertIn(f"({base}Plugin.apk.sha256)", readme)

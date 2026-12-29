@@ -14,6 +14,7 @@ env:
 
 jobs:
   build:
+    if: github.ref_type != 'tag' || vars.ENABLE_TAG_SIGNING == 'true'
     runs-on: ubuntu-latest
     outputs:
       version-name: ${{ steps.version.outputs.VERSION_NAME }}

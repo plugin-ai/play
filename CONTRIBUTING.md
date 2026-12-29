@@ -49,8 +49,21 @@ Every push to the main branch or pull request will trigger the build workflow th
 - Creates the APK
 - Uploads the APK as an artifact in the GitHub Actions run
 
-Tag releases (`v*`) build a single signed release APK using the
-`PLUGIN_KEYSTORE_*` GitHub Actions secrets. Use the existing signing certificate when provisioning the Plugin-prefixed secrets. The published release asset is
+### Verify a release
+
+Download `Plugin.apk` and `Plugin.apk.sha256` from the same release. With Android SDK Build Tools on your path, run
+
+```sh
+shasum -a 256 -c Plugin.apk.sha256
+apksigner verify --print-certs Plugin.apk
+```
+
+The Plugin release certificate SHA-256 digest is
+`758c88a7d4f279f04a8af742585bb93610dcb3f0d9a3f6b18a6f9ee307fffaf7`.
+
+Release maintainers sign outside GitHub by default. A fork can opt into tag builds
+by provisioning its own `PLUGIN_KEYSTORE_*` Actions secrets and setting
+`ENABLE_TAG_SIGNING=true`. Preserve your signing certificate for upgrades. The published release asset is
 named `earth.plugin.android-<version>.apk`. The release job checks the identical
 `Plugin.apk` download against the digest in `latest.json` and publishes
 `Plugin.apk.sha256`. Set the repository variable `ENABLE_R2_MIRROR=true`
