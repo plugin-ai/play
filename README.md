@@ -16,6 +16,14 @@ One tap on **Proceed with Zepto** takes the same agent back to Zepto. It adds on
 
 [Download the uncut MP4](https://github.com/plugin-ai/play/raw/refs/heads/main/docs/demos/blinkit-vs-zepto.mp4) · 51 seconds at 2× · 91 seconds from prompt to payment on a Redmi Note 9 Pro · [Recording details](docs/demos/#recording-details)
 
+### 30 km of range left · Find a fast charger, share the stop and start navigation
+
+A Tata Nexon EV driver has **30 km of range left**. From one typed request, Plugin checks Google Maps for a compatible charger. It finds a **60 kW CCS station with 3 of 4 connectors available**, sends the station details and a Maps link over WhatsApp, then starts turn-by-turn directions for the **2 km drive**.
+
+[![Watch Plugin check a fast charger, send the stop on WhatsApp and start Google Maps navigation](docs/demos/nexon-ev.gif)](https://github.com/plugin-ai/play/raw/refs/heads/main/docs/demos/nexon-ev.mp4)
+
+[Download the uncut MP4](https://github.com/plugin-ai/play/raw/refs/heads/main/docs/demos/nexon-ev.mp4) · 53 seconds at 2× · 81 seconds from job creation to navigation on a Redmi Note 9 Pro · [Recording details](docs/demos/#nexon-ev)
+
 ### Personal mode · Use your own model and reopen the answer offline
 
 ![Personal mode on a Redmi Note 9 Pro. The model called version, the app displayed 0.8.4-local-qa and the saved answer reopened offline.](docs/personal-mode.gif)
