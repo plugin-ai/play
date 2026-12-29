@@ -2,7 +2,21 @@
 
 Give a model a task by voice or text. Plugin runs the tools on your phone, sends the results back to the model and shows you its answer. Bring your own model key to start without a Plugin account.
 
-**[Download Plugin for Android](https://github.com/plugin-ai/play/releases/latest/download/Plugin.apk)** · [Install](#install) · [Use my own model](#use-my-own-model) · [What changed from upstream](NOTICE.md#what-plugin-adds)
+**[Download Plugin for Android](https://github.com/plugin-ai/play/releases/latest/download/Plugin.apk)** · [Demo videos](#demo-videos) · [Install](#install) · [Use my own model](#use-my-own-model) · [What changed from upstream](NOTICE.md#what-plugin-adds)
+
+## Demo videos
+
+### Blinkit vs Zepto · Find the better price and stop at payment
+
+Plugin checks both apps for the same black Sony SRS-XB100 speaker. Zepto lists it for ₹2,629 and Blinkit for ₹2,990. That’s **₹361 less (12%)** on Zepto.
+
+One tap on **Proceed with Zepto** takes the same agent back to Zepto. It adds one speaker to the cart and stops at **Pay ₹2,642**. You decide whether to pay.
+
+[![Watch Plugin compare the Sony speaker on Blinkit and Zepto, then stop at payment](docs/demos/blinkit-vs-zepto.gif)](https://github.com/plugin-ai/play/raw/refs/heads/main/docs/demos/blinkit-vs-zepto.mp4)
+
+[Download the uncut MP4](https://github.com/plugin-ai/play/raw/refs/heads/main/docs/demos/blinkit-vs-zepto.mp4) · 51 seconds at 2× · 91 seconds from prompt to payment on a Redmi Note 9 Pro · [Recording details](docs/demos/#recording-details)
+
+### Personal mode · Use your own model and reopen the answer offline
 
 ![Personal mode on a Redmi Note 9 Pro. The model called version, the app displayed 0.8.4-local-qa and the saved answer reopened offline.](docs/personal-mode.gif)
 
