@@ -31,17 +31,17 @@ jobs:
         run: chmod +x gradlew
 
       - name: Check public naming and Android labels
-        run: python3 -m unittest discover -s scripts -p test_public_brand.py
+        run: python3 -m unittest discover -s scripts -p 'test_public_*.py'
 
       - name: Resolve version
         id: version
         run: |
           if [[ "${GITHUB_REF_TYPE}" == "tag" && "${GITHUB_REF}" == refs/tags/v* ]]; then
             VERSION_NAME="${GITHUB_REF#refs/tags/v}"
-            VERSION_CODE="${GITHUB_RUN_NUMBER}"
+            VERSION_CODE=$(( $(grep "^versionCode=" gradle.properties | cut -d= -f2) + GITHUB_RUN_NUMBER ))
           elif [[ "${GITHUB_REF_TYPE}" == "tag" && "${GITHUB_REF}" == refs/tags/* ]]; then
             VERSION_NAME="${GITHUB_REF#refs/tags/}"
-            VERSION_CODE="${GITHUB_RUN_NUMBER}"
+            VERSION_CODE=$(( $(grep "^versionCode=" gradle.properties | cut -d= -f2) + GITHUB_RUN_NUMBER ))
           else
             VERSION_NAME="$(grep '^versionName=' gradle.properties | cut -d= -f2-)"
             VERSION_CODE="$(grep '^versionCode=' gradle.properties | cut -d= -f2-)"
@@ -191,16 +191,29 @@ jobs:
     permissions:
       contents: write
     steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: scripts
+
       - name: Download built APKs
         uses: actions/download-artifact@v4
         with:
           name: app-release
           path: artifacts
 
+      - name: Prepare direct download
+        run: python3 scripts/prepare_download.py
+
       - name: Create Release
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@v2
         with:
+          fail_on_unmatched_files: true
+          body: |
+            [Download Plugin for Android](https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/Plugin.apk) · [SHA-256](https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/Plugin.apk.sha256)
+
+            Open the APK on Android 8 or later. Choose **Use my own model** to skip Plugin registration.
           files: |
+            artifacts/Plugin.apk.sha256
             artifacts/*.apk
             artifacts/latest.json
           draft: false
@@ -209,7 +222,7 @@ jobs:
 
   deploy-r2:
     needs: build
-    if: startsWith(github.ref, 'refs/tags/')
+    if: startsWith(github.ref, 'refs/tags/') && vars.ENABLE_R2_MIRROR == 'true'
     uses: ./.github/workflows/deploy-r2.yml
     with:
       artifact-name: app-release

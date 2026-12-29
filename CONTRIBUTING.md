@@ -51,7 +51,10 @@ Every push to the main branch or pull request will trigger the build workflow th
 
 Tag releases (`v*`) build a single signed release APK using the
 `PLUGIN_KEYSTORE_*` GitHub Actions secrets. Use the existing signing certificate when provisioning the Plugin-prefixed secrets. The published release asset is
-named `earth.plugin.android-<version>.apk`.
+named `earth.plugin.android-<version>.apk`. The release job checks the identical
+`Plugin.apk` download against the digest in `latest.json` and publishes
+`Plugin.apk.sha256`. Set the repository variable `ENABLE_R2_MIRROR=true`
+only when the optional R2 mirror has credentials configured.
 
 ### Verify an Android relaunch
 
