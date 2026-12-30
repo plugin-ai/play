@@ -34,3 +34,16 @@ class DownloadTest(unittest.TestCase):
         workflow = Path(__file__).resolve().parents[1] / ".github/workflows/build-and-release.yml"
         self.assertIn(f"[Download Plugin for Android]({page})", workflow.read_text())
         self.assertIn(f"({base}Plugin.apk.sha256)", readme)
+
+    def test_developer_install_is_discoverable_and_inspectable(self):
+        readme = (Path(__file__).resolve().parents[1] / "README.md").read_text()
+        section = readme.split("## Install", 1)[1].split("## Use my own model", 1)[0]
+        self.assertIn("curl -fsS https://plugin.earth/install.sh | sh", section)
+        self.assertIn("(https://plugin.earth/install.sh)", section)
+        self.assertIn("USB debugging", section)
+        self.assertIn("Play Protect", section)
+        self.assertIn("ANDROID_SERIAL", section)
+        self.assertIn("### On your phone", section)
+        self.assertIn("Open `Plugin.apk`", section)
+        self.assertIn("Keep Play Protect enabled", section)
+        self.assertIn("### With ADB", section)

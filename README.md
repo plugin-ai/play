@@ -2,7 +2,37 @@
 
 Give a model a task by voice or text. Plugin runs the tools on your phone, sends the results back to the model and shows you its answer. Bring your own model key to start without a Plugin account.
 
-**[Download Plugin for Android](https://plugin.earth/download)** · [Demo videos](#demo-videos) · [Install](#install) · [Use my own model](#use-my-own-model) · [What changed from upstream](NOTICE.md#what-plugin-adds)
+**[Download APK](https://plugin.earth/download)** · [Install with ADB](#with-adb) · [Demo videos](#demo-videos) · [Use my own model](#use-my-own-model) · [What changed from upstream](NOTICE.md#what-plugin-adds)
+
+## Install
+
+Use an Android 8+ phone. No root required. Keep Play Protect enabled. If Android or your organization blocks installation, stop.
+
+### On your phone
+
+Visit [plugin.earth/download](https://plugin.earth/download) and tap **Download APK**. Open `Plugin.apk` from Downloads and review the Android prompt. Tap **Install** if Android allows it.
+
+### With ADB
+
+For developers and QA teams, install [Android SDK Platform-Tools](https://developer.android.com/tools/releases/platform-tools) and put `adb` on your PATH. Enable **USB debugging** in Developer options, connect one phone by USB and authorize your computer.
+
+Run this in macOS Terminal, a Linux shell or Git Bash on Windows.
+
+```sh
+curl -fsS https://plugin.earth/install.sh | sh
+```
+
+[Review the script](https://plugin.earth/install.sh) before running it. It downloads the signed APK, checks SHA-256, installs with ADB and verifies the installed package. Rerunning skips an identical build. With multiple devices, set `ANDROID_SERIAL` to the target from `adb devices`. In CI, enable `set -o pipefail` in Bash so a failed script download fails the job.
+
+Review any prompts on your phone. The installer does not grant permissions, remove an existing app or change device security settings.
+
+You can now unplug your phone and turn off USB debugging.
+
+### First launch
+
+Open **Plugin**. Sign in or choose **Use my own model**. Try asking for the installed device executor version. Enable Accessibility only when you want Plugin to interact with other apps. Voice requires an arm64 phone.
+
+[Download the APK](https://plugin.earth/download) · [SHA-256](https://github.com/plugin-ai/play/releases/latest/download/Plugin.apk.sha256) · [Verify the signing certificate](CONTRIBUTING.md#verify-a-release) · [Build from source](#build-and-try-android) · [Release history](https://github.com/plugin-ai/play/releases)
 
 ## Demo videos
 
@@ -29,14 +59,6 @@ A Tata Nexon EV driver has **30 km of range left**. From one typed request, Plug
 ![Personal mode on a Redmi Note 9 Pro. The model called version, the app displayed 0.8.4-local-qa and the saved answer reopened offline.](docs/personal-mode.gif)
 
 [Reproduce this run](CONTRIBUTING.md#verify-bring-your-own-key-on-android) · Animated summary of a real Android 10 test with Ollama Cloud. The prompt is shortened. The test relay allowed only the version lookup and disconnected before Plugin reopened.
-
-## Install
-
-Android 8 or newer is required. Use an arm64 phone for voice. You can also [build from source](#build-and-try-android).
-
-On the [Android download page](https://plugin.earth/download), tap **Download APK** ([SHA-256](https://github.com/plugin-ai/play/releases/latest/download/Plugin.apk.sha256)). Open `Plugin.apk` on your phone and tap **Install**. If Android asks, allow installation from your browser for this install, then turn that permission back off.
-
-[Release history](https://github.com/plugin-ai/play/releases) · [Verify the signing certificate](CONTRIBUTING.md#verify-a-release)
 
 ## Use my own model
 
