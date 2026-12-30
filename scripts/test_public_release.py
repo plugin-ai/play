@@ -27,5 +27,10 @@ class DownloadTest(unittest.TestCase):
     def test_public_install_links(self):
         readme = (Path(__file__).resolve().parents[1] / "README.md").read_text()
         base = "https://github.com/plugin-ai/play/releases/latest/download/"
-        self.assertIn(f"({base}Plugin.apk)", readme.split("![")[0])
+        page = "https://plugin.earth/download"
+        self.assertIn(f"({page})", readme.split("![")[0])
+        self.assertIn(f"({page})", readme.split("## Install")[1])
+        self.assertNotIn(f"({base}Plugin.apk)", readme)
+        workflow = Path(__file__).resolve().parents[1] / ".github/workflows/build-and-release.yml"
+        self.assertIn(f"[Download Plugin for Android]({page})", workflow.read_text())
         self.assertIn(f"({base}Plugin.apk.sha256)", readme)

@@ -210,7 +210,7 @@ jobs:
         with:
           fail_on_unmatched_files: true
           body: |
-            [Download Plugin for Android](https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/Plugin.apk) · [SHA-256](https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/Plugin.apk.sha256)
+            [Download Plugin for Android](https://plugin.earth/download) · [SHA-256](https://github.com/${{ github.repository }}/releases/download/${{ github.ref_name }}/Plugin.apk.sha256)
 
             Open the APK on Android 8 or later. Choose **Use my own model** to skip Plugin registration.
           files: |

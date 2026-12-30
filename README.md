@@ -2,7 +2,7 @@
 
 Give a model a task by voice or text. Plugin runs the tools on your phone, sends the results back to the model and shows you its answer. Bring your own model key to start without a Plugin account.
 
-**[Download Plugin for Android](https://github.com/plugin-ai/play/releases/latest/download/Plugin.apk)** · [Demo videos](#demo-videos) · [Install](#install) · [Use my own model](#use-my-own-model) · [What changed from upstream](NOTICE.md#what-plugin-adds)
+**[Download Plugin for Android](https://plugin.earth/download)** · [Demo videos](#demo-videos) · [Install](#install) · [Use my own model](#use-my-own-model) · [What changed from upstream](NOTICE.md#what-plugin-adds)
 
 ## Demo videos
 
@@ -34,7 +34,7 @@ A Tata Nexon EV driver has **30 km of range left**. From one typed request, Plug
 
 Android 8 or newer is required. Use an arm64 phone for voice. You can also [build from source](#build-and-try-android).
 
-Download [Plugin.apk](https://github.com/plugin-ai/play/releases/latest/download/Plugin.apk) ([SHA-256](https://github.com/plugin-ai/play/releases/latest/download/Plugin.apk.sha256)) on your phone, open it and tap **Install**. If Android asks, allow installation from your browser for this install, then turn that permission back off.
+On the [Android download page](https://plugin.earth/download), tap **Download APK** ([SHA-256](https://github.com/plugin-ai/play/releases/latest/download/Plugin.apk.sha256)). Open `Plugin.apk` on your phone and tap **Install**. If Android asks, allow installation from your browser for this install, then turn that permission back off.
 
 [Release history](https://github.com/plugin-ai/play/releases) · [Verify the signing certificate](CONTRIBUTING.md#verify-a-release)
 
